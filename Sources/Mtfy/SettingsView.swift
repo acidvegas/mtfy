@@ -13,6 +13,7 @@ struct HeaderRow: Identifiable, Equatable {
 
 @MainActor
 final class ServerEditorModel: ObservableObject {
+    @Published var name: String
     @Published var url: String
     @Published var auth: AuthType
     @Published var username: String
@@ -32,6 +33,7 @@ final class ServerEditorModel: ObservableObject {
         let s = server ?? ServerConfig(url: "")
         original = s
         isNew = server == nil
+        name = s.name
         url = s.url
         auth = s.auth
         username = s.username
@@ -110,6 +112,7 @@ final class ServerEditorModel: ObservableObject {
         }
 
         var server = original
+        server.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         server.url = parsed.absoluteString
         server.auth = auth
         server.username = auth == .basic ? user : ""
@@ -286,7 +289,8 @@ struct SettingsView: View {
                 .help(server.isInsecure ? "Plain http: not encrypted" : "https")
             VStack(alignment: .leading, spacing: 1) {
                 Text(server.label)
-                Text("\(server.auth.label) · \(topics == 1 ? "1 topic" : "\(topics) topics")"
+                Text((server.name.isEmpty ? "" : "\(server.hostLabel) · ")
+                     + "\(server.auth.label) · \(topics == 1 ? "1 topic" : "\(topics) topics")"
                      + (store.serverVersions[server.id].map { " · ntfy \($0)" } ?? ""))
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -340,6 +344,7 @@ private struct ServerEditor: View {
                 Section {
                     TextField("Server URL", text: $model.url, prompt: Text("https://ntfy.sh"))
                         .autocorrectionDisabled()
+                    TextField("Name", text: $model.name, prompt: Text("Optional, shown instead of the host"))
                     if model.isInsecure {
                         Label("Plain http isn't encrypted: anyone on the network can read your notifications"
                               + (model.auth == .none ? "." : " and your login."),

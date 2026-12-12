@@ -84,7 +84,7 @@ enum CLI {
       subscribe <topic> [--name <display name>]
       unsubscribe <topic> [--yes]
 
-    Topic commands take --server <host or URL> when you use more than one server.
+    Topic commands take --server <name, host or URL> when you use more than one server.
     """
 
     // MARK: Sending
@@ -389,14 +389,14 @@ enum CLI {
                         headers: secrets.headers)
     }
 
-    /// --server by host, host:port, URL or ID. Without it: the only server, or the only one
+    /// --server by name, host, host:port, URL or ID. Without it: the only server, or the only one
     /// with this topic.
     private static func resolveServer(_ config: Config, _ name: String?, topic: String?) throws -> ServerConfig {
         if let name {
             let n = name.lowercased()
             let url = Config.parseServer(name)
             let match = config.servers.first { s in
-                s.id == name || s.label.lowercased() == n || s.baseURL?.host()?.lowercased() == n
+                s.id == name || s.label.lowercased() == n || s.hostLabel.lowercased() == n || s.baseURL?.host()?.lowercased() == n
                     || (url != nil && s.baseURL == url)
             }
             guard let match else { throw CLIError("No server “\(name)”. Servers: \(serverList(config))") }

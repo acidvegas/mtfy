@@ -60,6 +60,7 @@ struct ServerConfig: Codable, Equatable, Identifiable {
     static let legacyID = "default"
 
     var id = UUID().uuidString
+    var name = ""                     // optional; shown instead of the host
     var url = "https://ntfy.sh"
     var auth: AuthType = .none
     var username = ""
@@ -67,7 +68,8 @@ struct ServerConfig: Codable, Equatable, Identifiable {
     var pinnedCertificate: String?    // SHA-256 of a self-signed certificate the user trusts
 
     var baseURL: URL? { Config.parseServer(url) }
-    var label: String { baseURL.map(Config.hostLabel) ?? url }
+    var hostLabel: String { baseURL.map(Config.hostLabel) ?? url }
+    var label: String { name.isEmpty ? hostLabel : name }
     var isInsecure: Bool { baseURL?.scheme == "http" }
 }
 
@@ -76,6 +78,7 @@ extension ServerConfig {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let d = ServerConfig()
         id = try c.decode(String.self, forKey: .id)
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? d.name
         url = try c.decodeIfPresent(String.self, forKey: .url) ?? d.url
         auth = try c.decodeIfPresent(AuthType.self, forKey: .auth) ?? d.auth
         username = try c.decodeIfPresent(String.self, forKey: .username) ?? d.username
